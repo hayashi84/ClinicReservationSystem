@@ -1,0 +1,20 @@
+@model ClinicReservationSystem.ViewModels.HomeViewModel
+@using ClinicReservationSystem.Infrastructure
+@{ ViewData["Title"] = "ホーム"; }
+<div class="hero"><h1>クリニック予約管理</h1><p>診療科を選んで、今日から3日間の予約枠を確認できます。</p></div>
+<div class="action-grid">
+<a class="big-button" asp-controller="Reservation" asp-action="Index">新しく予約する</a>
+<a class="big-button" asp-controller="Reservation" asp-action="Confirm">予約を確認・変更・キャンセル</a>
+</div>
+<section class="card"><h2>診療科ごとの待ち時間の目安</h2>
+<p class="help">スタッフが入力した参考値です。実際の診察までの時間を保証するものではありません。</p>
+<div class="wait-grid">
+@foreach (var wait in Model.WaitTimes)
+{
+var fresh = wait.IsPublished && (ClinicClock.Now() - wait.UpdatedAt) < TimeSpan.FromMinutes(60) && wait.UpdatedAt <= ClinicClock.Now();
+<div class="wait-card"><strong>@wait.Department?.DepartmentName</strong>
+@if (fresh) { <span>@wait.WaitMinutes 分（目安）</span><small>更新：@wait.UpdatedAt.ToString("yyyy/MM/dd HH:mm")</small> }
+else { <span>情報未更新</span><small>最新の待ち時間はスタッフにご確認ください。</small> }
+</div>
+}
+</div></section>

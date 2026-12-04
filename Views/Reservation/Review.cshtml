@@ -1,0 +1,20 @@
+@model ClinicReservationSystem.ViewModels.ReservationReviewViewModel
+@{ ViewData["Title"] = "予約内容の確認"; }
+<h1>予約内容の確認</h1>
+<section class="card change-summary">
+    <p class="help">以下の内容でよろしければ「予約を確定する」を押してください。</p>
+    <dl class="review-list">
+        <dt>診療科</dt><dd>@Model.DepartmentName</dd>
+        <dt>予約日</dt><dd>@Model.ReservationDateTime.ToString("yyyy年M月d日")</dd>
+        <dt>予約時間</dt><dd>@Model.ReservationDateTime.ToString("HH:mm")〜@Model.ReservationDateTime.AddMinutes(30).ToString("HH:mm")</dd>
+        <dt>空き状況</dt><dd>残り@Model.Remaining 枠（@Model.ReservedCount/3件予約済み）</dd>
+    </dl>
+    <p class="help">※確定するまで予約枠は確保されません。別の方の予約が先に入った場合は、満員になることがあります。</p>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="departmentId" value="@Model.DepartmentId" />
+        <input type="hidden" name="reservationDateTime" value="@Model.ReservationDateTime.ToString("yyyy-MM-ddTHH:mm:ss")" />
+        <button class="big-button" type="submit">予約を確定する</button>
+    </form>
+    <p><a asp-action="Index" asp-route-departmentId="@Model.DepartmentId">日時を選び直す</a></p>
+</section>

@@ -1,0 +1,26 @@
+@model ClinicReservationSystem.ViewModels.LoginViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+@{ ViewData["Title"] = "ログイン"; }
+<div class="login-page"><section class="card login-card">
+<h1>ログイン</h1>
+<p class="help">患者の方・スタッフの方共通のログイン画面です。</p>
+@if (HostEnvironment.EnvironmentName == "Development")
+{
+    <div class="notice" role="note">
+        <strong>スタッフ用（ローカルデモ）</strong>
+        <div>ユーザーID：<code>staff</code></div>
+        <div>パスワード：<code>staff123</code></div>
+    </div>
+}
+@if (TempData["AccountMessage"] is string msg) { <div class="notice success" role="status">@msg</div> }
+@if (!string.IsNullOrEmpty(Model.ErrorMessage)) { <div class="notice error" role="alert">@Model.ErrorMessage</div> }
+<form asp-action="Login" method="post">
+@Html.AntiForgeryToken()
+<div asp-validation-summary="All" class="field-error"></div>
+<div class="form-field"><label asp-for="UserId">ユーザーID</label><input asp-for="UserId" autocomplete="username" required /></div>
+<div class="form-field"><label asp-for="Password">パスワード</label><input asp-for="Password" type="password" autocomplete="current-password" required /></div>
+<button type="submit" class="big-button login-button">ログインする</button>
+</form>
+<p class="help">アカウントをお持ちでない方：<a asp-action="Register">新規登録はこちら</a></p>
+<p class="help"><a asp-action="ForgotPassword">パスワードを忘れた場合</a> ｜ <a asp-action="ResendVerification">認証メールの再送</a></p>
+</section></div>

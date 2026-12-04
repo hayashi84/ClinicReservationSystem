@@ -1,0 +1,33 @@
+@model List<ClinicReservationSystem.Models.ChangeRequest>
+@using ClinicReservationSystem.Models
+@{ ViewData["Title"] = "変更申請の確認"; }
+<h1>変更申請の確認</h1>
+@if (TempData["StaffMessage"] is string msg)
+{ <div class="notice @((TempData["StaffSuccess"] as bool? ?? false) ? "success" : "error")" role="status">@msg</div> }
+<section class="card"><p class="help">申請は承認後に確定します。変更先が満員・休診・過去の日時になった場合は承認できません。</p>
+@if (!Model.Any()) { <p>変更申請はありません。</p> }
+else
+{
+<div class="table-wrapper"><table class="schedule-table"><thead><tr>
+<th>患者</th><th>予約番号</th><th>変更前</th><th>変更希望</th><th>申請状態</th><th>操作</th>
+</tr></thead><tbody>
+@foreach (var request in Model)
+{
+<tr><td>@request.Reservation?.Patient?.Name</td><td>@request.ReservationId</td>
+<td>@request.Reservation?.Department?.DepartmentName<br />@request.Reservation?.ReservationDateTime.ToString("yyyy/MM/dd HH:mm")</td>
+<td>@(request.RequestedDepartment?.DepartmentName ?? "旧形式")<br />@request.RequestedDateTimeText</td>
+<td>@request.ApprovalStatus</td><td class="actions">
+@if (request.ApprovalStatus == ApprovalStatuses.Pending)
+{
+<form asp-action="Approve" method="post" onsubmit="return confirm('変更先の空き状況を確認して承認しますか？');">
+@Html.AntiForgeryToken()<input type="hidden" name="id" value="@request.ChangeRequestId" />
+<button class="small-button approve-button" type="submit">承認</button></form>
+<form asp-action="Reject" method="post" onsubmit="return confirm('この変更申請を却下しますか？');">
+@Html.AntiForgeryToken()<input type="hidden" name="id" value="@request.ChangeRequestId" />
+<button class="small-button danger" type="submit">却下</button></form>
+}
+</td></tr>
+}
+</tbody></table></div>
+}
+</section>

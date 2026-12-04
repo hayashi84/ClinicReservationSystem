@@ -1,0 +1,19 @@
+@model List<ClinicReservationSystem.Models.AppUser>
+@{ ViewData["Title"] = "患者アカウント管理"; }
+<h1>患者アカウント管理</h1>
+@if (TempData["StaffMessage"] is string msg) { <div class="notice @((TempData["StaffSuccess"] as bool? ?? false) ? "success" : "error")">@msg</div> }
+<section class="card">
+<p class="help">検索対象は最大100件です。アカウントを停止するとログインできなくなり、未完了の予約はキャンセルされます。アカウント自体の削除は利用者の設定画面から行えます。</p>
+<form method="get" asp-action="Users" class="form-row"><label>ログインID・患者名で検索
+<input name="search" maxlength="80" value="@ViewBag.UserSearch" /></label><button class="small-button" type="submit">検索</button></form>
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th>ID</th><th>患者（架空）</th><th>状態</th><th>操作</th></tr></thead><tbody>
+@foreach (var user in Model)
+{
+<tr><td>@user.Username</td><td>@user.Patient?.Name</td><td>@(user.IsDisabled ? "停止中" : "有効")</td>
+<td><form asp-action="SetUserDisabled" method="post" onsubmit="return confirm('アカウント状態を変更しますか？停止すると今後の予約はキャンセルされます。');">
+@Html.AntiForgeryToken()<input type="hidden" name="id" value="@user.AppUserId" />
+<input type="hidden" name="disabled" value="@(!user.IsDisabled ? "true" : "false")" />
+<button class="small-button @(user.IsDisabled ? "secondary" : "danger")" type="submit">@(user.IsDisabled ? "再有効化" : "利用停止")</button></form></td></tr>
+}
+</tbody></table></div>
+</section>

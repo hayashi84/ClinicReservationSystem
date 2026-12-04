@@ -1,0 +1,18 @@
+ClinicReservationSystem v4 ログイン画面・README・秘密情報保護 修正パッチ
+
+【重要】このZIPは今あるv4に上書きします。ZIP単体では動きません。
+
+1. Visual Studioを停止する。
+2. 現在のプロジェクトフォルダを別の場所にコピーしてバックアップする。
+3. ZIPの中身を、ClinicReservationSystem.csproj がある場所に上書きする。
+4. 00_パスワードをUserSecretsへ移す.ps1 を実行する（詳しくは docs フォルダの説明を参照）。
+5. Visual Studioで起動する。
+
+変更内容
+・ログイン画面にスタッフ用（ローカルデモ）ID staff、パスワード staff123 を表示
+・READMEにアプリ説明とスタッフログイン情報を記載
+・DbInitializer.cs は v4 の安全な初期化処理を維持
+・.gitignore の秘密情報除外設定を更新
+・appsettings.json に実際のパスワードがある場合は、補助スクリプトでUser Secretsへ移動して削除
+
+Migrations と appsettings.json はZIPに入れていません。削除しないでください。

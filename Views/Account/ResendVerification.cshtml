@@ -1,0 +1,9 @@
+@model ClinicReservationSystem.ViewModels.RequestResetViewModel
+@{ ViewData["Title"] = "認証メールの再送"; }
+<h1>認証メールの再送</h1><section class="card">
+<p>メール登録済みのアカウントに、確認リンクを再送します。</p>
+<form asp-action="ResendVerification" method="post">
+@Html.AntiForgeryToken()<div asp-validation-summary="All" class="field-error"></div>
+<div class="form-field"><label asp-for="Email">登録したメールアドレス</label><input asp-for="Email" type="email" autocomplete="email" required /></div>
+<button type="submit" class="big-button">確認メールを再送</button>
+</form></section>

@@ -1,0 +1,10 @@
+@model ClinicReservationSystem.ViewModels.ChangeEmailViewModel
+@{ ViewData["Title"] = "メールアドレスの変更"; }
+<h1>メールアドレスの変更</h1>
+<section class="card"><p>変更後は新しいアドレスに確認メールが送られます。未確認の間、パスワード再設定メールは受け取れません。</p>
+<form asp-action="ChangeEmail" method="post">
+@Html.AntiForgeryToken()<div asp-validation-summary="All" class="field-error"></div>
+<div class="form-field"><label asp-for="CurrentPassword">現在のパスワード</label><input asp-for="CurrentPassword" type="password" autocomplete="current-password" required /></div>
+<div class="form-field"><label asp-for="Email">新しいメールアドレス（空欄なら解除）</label><input asp-for="Email" type="email" autocomplete="email" /></div>
+<button type="submit" class="big-button">更新する</button>
+</form><p><a asp-action="Settings">戻る</a></p></section>

@@ -1,0 +1,39 @@
+@model ClinicReservationSystem.ViewModels.ReservationViewModel
+@using System.Globalization
+@{ ViewData["Title"] = "新しく予約"; var jp = CultureInfo.GetCultureInfo("ja-JP"); }
+<h1>新しく予約</h1>
+<p class="help">予約できるのは<strong>今日・明日・明後日</strong>の3日間です。診療科を選んで、30分ごとの予約枠から選択してください。土日祝日も予約できます。臨時の受付停止・過ぎた時間は予約できません。同じ日の同じ診療科は1件まで、同じ時間に別の診療科を予約することもできません。</p>
+@if (TempData["ReservationMessage"] is string message)
+{
+<div class="notice @((TempData["ReservationSuccess"] as bool? ?? false) ? "success" : "error")" role="status">@message</div>
+}
+<form method="get" asp-action="Index" class="card form-row">
+<label for="departmentId">診療科</label><select id="departmentId" name="departmentId" onchange="this.form.submit()">
+@foreach (var dep in Model.Departments)
+{
+<option value="@dep.DepartmentId" selected="@(dep.DepartmentId == Model.SelectedDepartmentId)">@dep.DepartmentName（@dep.AvailableTime）</option>
+}
+</select><noscript><button class="small-button" type="submit">表示</button></noscript>
+</form>
+@if (!Model.Departments.Any()) { <div class="notice error">現在、予約可能な診療科はありません。</div> }
+<div class="three-days">
+@foreach (var day in Model.Days)
+{
+<section class="card day-card"><h2>@day.Date.ToString("M月d日（ddd）", jp)</h2>
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th scope="col">時間</th><th scope="col">予約状況</th><th scope="col">操作</th></tr></thead>
+<tbody>@foreach (var slot in day.Slots)
+{
+<tr><td>@slot.StartAt.ToString("HH:mm")〜@slot.StartAt.AddMinutes(30).ToString("HH:mm")</td>
+<td class="@(slot.IsFull ? "full" : slot.CanBook ? "available" : "unavailable-text")">@slot.StatusText</td>
+<td>@if (slot.CanBook)
+{
+<form asp-action="Review" method="get">
+<input type="hidden" name="departmentId" value="@Model.SelectedDepartmentId" />
+<input type="hidden" name="reservationDateTime" value="@slot.StartAt.ToString("yyyy-MM-ddTHH:mm:ss")" />
+<button class="small-button" type="submit">内容を確認する</button>
+</form>
+}
+else { <span class="unavailable-text">予約不可</span> }</td></tr>
+}</tbody></table></div></section>
+}
+</div>

@@ -1,0 +1,21 @@
+@model ClinicReservationSystem.ViewModels.RegisterViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@{ ViewData["Title"] = "患者アカウント登録"; }
+<div class="login-page"><section class="card login-card">
+<h1>患者アカウント登録</h1>
+<p class="notice">学習用の架空のクリニックです。実名・実際の電話番号・診療情報は入力しないでください。</p>
+<form asp-action="Register" method="post">
+@Html.AntiForgeryToken()
+<div asp-validation-summary="All" class="field-error"></div>
+<div class="form-field"><label asp-for="UserId">ログインID</label><input asp-for="UserId" autocomplete="username" required /></div>
+<div class="form-field"><label asp-for="Name">患者名（架空の名前）</label><input asp-for="Name" required /></div>
+<div class="form-field"><label asp-for="Contact">連絡先（任意・架空の情報）</label><input asp-for="Contact" /></div>
+<div class="form-field"><label asp-for="Email">メールアドレス（任意・再設定用）</label><input asp-for="Email" type="email" autocomplete="email" /><small>登録したメールを認証するとパスワード再設定に使えます。デモでは個人用メールの入力を推奨しません。</small></div>
+<div class="form-field"><label asp-for="Password">パスワード @(Environment.EnvironmentName == "Development" ? "（文字種の指定なし）" : "（8文字以上、文字種の指定なし）")</label><input asp-for="Password" type="password" autocomplete="new-password" required /></div>
+<div class="form-field"><label asp-for="ConfirmPassword">パスワード確認</label><input asp-for="ConfirmPassword" type="password" autocomplete="new-password" required /></div>
+<label class="choice"><input asp-for="AcceptDemoNotice" type="checkbox" required /> 本アプリが学習用デモであることを理解し、<a asp-action="Privacy">データ利用の注意事項</a>を確認しました。</label>
+<span asp-validation-for="AcceptDemoNotice" class="field-error"></span>
+<button type="submit" class="big-button">登録する</button>
+</form>
+<p><a asp-action="Login">ログイン画面に戻る</a></p>
+</section></div>

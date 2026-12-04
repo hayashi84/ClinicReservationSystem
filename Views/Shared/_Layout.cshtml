@@ -1,0 +1,36 @@
+@using ClinicReservationSystem.Models
+@{ var isLoggedIn = User.Identity?.IsAuthenticated == true; var isStaff = User.IsInRole(Roles.Staff); }
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>@ViewData["Title"] - クリニック予約</title>
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/v3.css" asp-append-version="true" />
+</head><body>
+<header class="site-header"><div class="header-inner">
+<a class="logo" asp-controller="Account" asp-action="Login">クリニック予約</a>
+@if (isLoggedIn)
+{
+<nav aria-label="メインメニュー">
+@if (isStaff)
+{
+<a asp-controller="Staff" asp-action="Index">スタッフ管理</a>
+<a asp-controller="Staff" asp-action="ChangeRequests">変更申請の確認</a>
+<a asp-controller="Staff" asp-action="Users">患者アカウント管理</a>
+}
+else
+{
+<a asp-controller="Home" asp-action="Index">ホーム</a>
+<a asp-controller="Reservation" asp-action="Index">新しく予約</a>
+<a asp-controller="Reservation" asp-action="Confirm">予約確認・変更・キャンセル</a>
+<a asp-controller="Account" asp-action="Settings">アカウント設定</a>
+}
+<form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+@Html.AntiForgeryToken()<button class="nav-button" type="submit">ログアウト</button>
+</form>
+</nav>
+}
+</div></header>
+<main class="container">@RenderBody()</main>
+<footer class="site-footer">架空のクリニック予約管理デモ／実際の患者情報は入力しないでください。 <a asp-controller="Account" asp-action="Privacy">データ利用の注意事項</a></footer>
+</body></html>

@@ -1,0 +1,107 @@
+@model ClinicReservationSystem.ViewModels.StaffDashboardViewModel
+@using System.Globalization
+@using ClinicReservationSystem.Models
+@{ ViewData["Title"] = "スタッフ管理"; var jp = CultureInfo.GetCultureInfo("ja-JP"); }
+<h1>スタッフ管理</h1>
+@if (TempData["StaffMessage"] is string msg)
+{ <div class="notice @((TempData["StaffSuccess"] as bool? ?? false) ? "success" : "error")" role="status">@msg</div> }
+<section class="card"><h2>予約一覧</h2>
+<form method="get" asp-action="Index" class="form-row">
+<label for="date">日付</label><input type="date" id="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" required />
+<label for="departmentId">診療科</label><select id="departmentId" name="departmentId"><option value="">すべて</option>
+@foreach (var dept in Model.Departments) { <option selected="@(Model.DepartmentId == dept.DepartmentId)" value="@dept.DepartmentId">@dept.DepartmentName</option> }
+</select><label for="search">患者名・予約番号</label><input id="search" name="search" value="@Model.Search" placeholder="患者名または予約番号" />
+<button type="submit" class="small-button">検索</button>
+</form>
+@if (!Model.Reservations.Any()) { <p>この条件に一致する予約はありません。</p> }
+else
+{
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th>番号</th><th>時間</th><th>診療科</th><th>患者</th><th>予約状態</th></tr></thead><tbody>
+@foreach (var r in Model.Reservations)
+{
+<tr><td>@r.ReservationId</td><td>@r.ReservationDateTime.ToString("HH:mm")</td>
+<td>@r.Department?.DepartmentName</td><td>@r.Patient?.Name</td><td>@r.ReservationStatus</td></tr>
+}
+</tbody></table></div>
+}
+</section>
+<section class="card"><h2>診療科・時間別の空き状況</h2>
+<p class="help">対象日：@Model.Date.ToString("yyyy/MM/dd")。空き枠は保存済みの予約件数から計算しています。</p>
+@foreach (var row in Model.SlotRows)
+{
+<h3>@row.DepartmentName</h3>
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th>時間</th><th>予約数</th><th>空き状況</th></tr></thead><tbody>
+@foreach (var slot in row.Slots)
+{
+<tr><td>@slot.StartAt.ToString("HH:mm")〜@slot.StartAt.AddMinutes(30).ToString("HH:mm")</td>
+<td>@slot.ReservedCount / 3件</td>
+<td class="@(slot.IsFull ? "full" : slot.CanBook ? "available" : "unavailable-text")">@slot.StatusText</td></tr>
+}
+</tbody></table></div>
+}
+</section>
+<section class="card"><h2>診療科ごとの受付設定</h2>
+<p class="help">30分単位の診療時間を設定します。受付停止にした場合は、新規予約と変更先への指定ができなくなります。既存予約は自動取消されないので一覧から確認してください。</p>
+@foreach (var dept in Model.Departments)
+{
+<form asp-action="UpdateDepartment" method="post" class="admin-row">
+@Html.AntiForgeryToken()<input type="hidden" name="departmentId" value="@dept.DepartmentId" />
+<strong>@dept.DepartmentName</strong>
+<label>開始<input type="time" name="opening" value="@(dept.AvailableTime.Split('-').FirstOrDefault() ?? "13:00")" step="1800" required /></label>
+<label>終了<input type="time" name="closing" value="@(dept.AvailableTime.Split('-').LastOrDefault() ?? "18:00")" step="1800" required /></label>
+<label class="choice"><input type="checkbox" name="isActive" value="true" checked="@dept.IsActive" /> 予約受付中</label>
+<button type="submit" class="small-button">保存</button>
+</form>
+}
+</section>
+<section class="card"><h2>待ち時間（スタッフが更新する目安）</h2>
+<p class="help">最後の更新から60分以上経過した値は患者側では「情報未更新」と表示します。初期デモ値は公開しません。</p>
+@foreach (var wait in Model.WaitTimes)
+{
+<form asp-action="UpdateWait" method="post" class="admin-row">
+@Html.AntiForgeryToken()<input type="hidden" name="departmentId" value="@wait.DepartmentId" />
+<strong>@wait.Department?.DepartmentName</strong>
+<label>待ち時間（分）<input type="number" name="waitMinutes" min="0" max="600" value="@wait.WaitMinutes" required /></label>
+<span class="help">@(wait.IsPublished ? $"最終更新 {wait.UpdatedAt:MM/dd HH:mm}" : "未更新")</span>
+<button class="small-button" type="submit">更新</button>
+</form>
+}
+</section>
+<section class="card"><h2>臨時の受付停止（終日・30分枠）</h2>
+<p class="help">土日祝日も平日と同じように予約できます。スタッフは特定の日付や30分枠だけを受付停止にできます。既存の予約は自動キャンセルされません。</p>
+<form asp-action="AddClosure" method="post" class="admin-row">
+@Html.AntiForgeryToken()
+<label>対象日<input type="date" name="date" min="@ClinicReservationSystem.Infrastructure.ClinicClock.Today().ToString("yyyy-MM-dd")" required /></label>
+<label>診療科<select name="departmentId"><option value="">全科</option>
+@foreach (var d in Model.Departments) { <option value="@d.DepartmentId">@d.DepartmentName</option> }</select></label>
+<label>対象時間<select name="slotTime"><option value="">終日</option>
+@for (var h = 0; h < 24; h++)
+{
+    for (var m = 0; m < 60; m += 30)
+    {
+        var v = $"{h:00}:{m:00}";
+        var endH = (h * 60 + m + 30) / 60;
+        var endM = (h * 60 + m + 30) % 60;
+        var label = $"{v}〜{endH:00}:{endM:00}";
+        <option value="@v">@label</option>
+    }
+}
+</select></label>
+<label>理由<input name="reason" maxlength="200" value="臨時受付停止" required /></label>
+<label class="choice"><input type="checkbox" name="acknowledgeExisting" value="true" /> 対象に既存の予約がある場合、予約者への対応が必要と理解しました。</label>
+<button class="small-button" type="submit">受付停止を登録</button>
+</form>
+@if (Model.Closures.Any())
+{
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th>日付</th><th>診療科</th><th>対象時間</th><th>理由</th><th>操作</th></tr></thead><tbody>
+@foreach (var closure in Model.Closures)
+{
+<tr><td>@closure.Date.ToString("yyyy/MM/dd")</td><td>@(closure.Department?.DepartmentName ?? "全科")</td>
+<td>@(closure.SlotStartAt is null ? "終日" : $"{closure.SlotStartAt.Value:HH:mm}〜{closure.SlotStartAt.Value.AddMinutes(30):HH:mm}")</td>
+<td>@closure.Reason</td><td><form asp-action="RemoveClosure" method="post" onsubmit="return confirm('この休診設定を解除しますか？');">
+@Html.AntiForgeryToken()<input type="hidden" name="id" value="@closure.ClinicClosureId" />
+<button class="small-button danger" type="submit">解除</button></form></td></tr>
+}
+</tbody></table></div>
+}
+</section>

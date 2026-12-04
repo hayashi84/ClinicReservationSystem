@@ -1,0 +1,69 @@
+@model List<ClinicReservationSystem.Models.Reservation>
+@using ClinicReservationSystem.Models
+@using ClinicReservationSystem.Infrastructure
+@{
+ViewData["Title"] = "予約確認・変更・キャンセル";
+var requests = ViewBag.ChangeRequests as List<ChangeRequest> ?? new();
+var now = ClinicClock.Now();
+var current = Model.Where(r => r.ReservationStatus == ReservationStatuses.Reserved && r.ReservationDateTime > now).OrderBy(r => r.ReservationDateTime).ToList();
+var history = Model.Except(current).OrderByDescending(r => r.ReservationDateTime).ToList();
+}
+<h1>予約確認・変更・キャンセル</h1>
+@if (TempData["ReservationMessage"] is string message)
+{ <div class="notice @((TempData["ReservationSuccess"] as bool? ?? false) ? "success" : "error")" role="status">@message</div> }
+<section class="card"><h2>現在の予約</h2>
+@if (!current.Any()) { <p>今後の予約はありません。</p> }
+else
+{
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th>予約番号</th><th>診療科</th><th>予約日時</th><th>予約状態</th><th>操作</th></tr></thead><tbody>
+@foreach (var r in current)
+{
+<tr><td>@r.ReservationId</td><td>@r.Department?.DepartmentName</td>
+<td>@r.ReservationDateTime.ToString("yyyy/MM/dd HH:mm")</td><td><span class="status-badge status-normal">予約済み</span></td>
+<td class="actions">@if (now < r.ReservationDateTime.Date.Add(BookingRules.ChangeDeadline))
+{ <a class="small-button secondary" asp-action="Change" asp-route-reservationId="@r.ReservationId">変更申請</a> }
+else { <span class="help">変更申請の受付終了</span> }
+<form asp-action="Cancel" method="post" onsubmit="return confirm('予約番号 @r.ReservationId をキャンセルしますか？');">
+@Html.AntiForgeryToken()<input type="hidden" name="reservationId" value="@r.ReservationId" />
+<button type="submit" class="small-button danger">キャンセル</button>
+</form></td></tr>
+}
+</tbody></table></div>
+}
+</section>
+<section class="card"><h2>予約変更の申請履歴</h2>
+@if (!requests.Any()) { <p>変更申請はありません。</p> }
+else
+{
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th>元の予約番号</th><th>変更希望</th><th>申請状態</th><th>操作</th></tr></thead><tbody>
+@foreach (var req in requests)
+{
+<tr><td>@req.ReservationId</td>
+<td>@(req.RequestedDepartment?.DepartmentName ?? "旧形式")／@req.RequestedDateTimeText</td>
+<td><span class="status-badge">@req.ApprovalStatus</span></td>
+<td>@if (req.ApprovalStatus == ApprovalStatuses.Pending)
+{
+<form asp-action="Withdraw" method="post" onsubmit="return confirm('この変更申請を取り下げますか？');">
+@Html.AntiForgeryToken()<input type="hidden" name="changeRequestId" value="@req.ChangeRequestId" />
+<button class="small-button danger" type="submit">申請を取り下げる</button>
+</form>
+}</td></tr>
+}
+</tbody></table></div>
+}
+<p class="help">「承認済み」は変更申請の処理結果です。現在の予約状況は上の「現在の予約」を確認してください。</p>
+</section>
+<section class="card"><h2>過去・キャンセル済みの予約</h2>
+@if (!history.Any()) { <p>履歴はありません。</p> }
+else
+{
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th>予約番号</th><th>診療科</th><th>予約日時</th><th>状態</th></tr></thead><tbody>
+@foreach (var r in history)
+{
+<tr><td>@r.ReservationId</td><td>@r.Department?.DepartmentName</td>
+<td>@r.ReservationDateTime.ToString("yyyy/MM/dd HH:mm")</td>
+<td>@(r.ReservationStatus == ReservationStatuses.Cancelled ? "キャンセル済み" : "診察日時経過")</td></tr>
+}
+</tbody></table></div>
+}
+</section>

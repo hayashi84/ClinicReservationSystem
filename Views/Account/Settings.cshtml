@@ -1,0 +1,19 @@
+@model ClinicReservationSystem.ViewModels.ChangePasswordViewModel
+@{ ViewData["Title"] = "アカウント設定"; }
+<h1>アカウント設定</h1>
+@if (TempData["AccountMessage"] is string msg) { <div class="notice success">@msg</div> }
+<section class="card">
+<h2>パスワード変更</h2>
+<p class="help">変更後は他の端末も含めてログイン状態が無効になります。</p>
+<form asp-action="ChangePassword" method="post">
+@Html.AntiForgeryToken()
+<div asp-validation-summary="All" class="field-error"></div>
+<div class="form-field"><label asp-for="CurrentPassword">現在のパスワード</label><input asp-for="CurrentPassword" type="password" autocomplete="current-password" /></div>
+<div class="form-field"><label asp-for="NewPassword">新しいパスワード</label><input asp-for="NewPassword" type="password" autocomplete="new-password" /></div>
+<div class="form-field"><label asp-for="ConfirmPassword">新しいパスワード（確認）</label><input asp-for="ConfirmPassword" type="password" autocomplete="new-password" /></div>
+<button class="big-button" type="submit">変更する</button>
+</form>
+</section>
+<section class="card"><h2>メールアドレスの管理</h2><p>再設定メールを受け取るにはメール認証が必要です。</p><a asp-action="ChangeEmail" class="small-button secondary">メールアドレスを登録・変更する</a></section>
+<section class="card"><h2>アカウント終了</h2><p>登録情報を匿名化し、今後の予約を取り消します。</p>
+<a asp-action="CloseAccount" class="small-button danger">アカウントを終了する</a></section>

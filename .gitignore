@@ -1,0 +1,38 @@
+# Do not commit local state, credentials or generated binaries
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.log
+logs/
+*.backup
+*.bak
+*.dump
+*.sql.gz
+*.sqlite
+secrets.json
+**/secrets.json
+.env
+.env.*
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Staging.json
+**/data-protection-keys/
+**/keys/
+TestResults/
+coverage/
+*.trx
+*.zip
+# avoid committing screenshots with private patient data
+screenshots/private/
+
+# Local settings backups created by the password-migration helper
+*.settings-backup
+*.tmp
+*.orig

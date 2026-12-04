@@ -1,0 +1,44 @@
+@model ClinicReservationSystem.ViewModels.ChangeRequestViewModel
+@using System.Globalization
+@{ ViewData["Title"] = "予約変更の申請"; var jp = CultureInfo.GetCultureInfo("ja-JP"); }
+<h1>予約変更の申請</h1>
+@if (TempData["ReservationMessage"] is string message)
+{ <div class="notice error">@message</div> }
+<section class="card">
+<h2>現在の予約</h2><p><strong>診療科：</strong>@Model.CurrentDepartmentName</p>
+<p><strong>予約日時：</strong>@Model.CurrentReservationDateTime.ToString("yyyy/MM/dd HH:mm")</p>
+<p class="help">診療科と日時を変更できます。同じ日に同じ診療科を複数予約することや、同じ時間帯に別の診療科を予約することはできません。変更はスタッフの承認後に確定し、承認まで空き枠は確保されません。申請期限は元の予約当日の午前6時です。</p>
+</section>
+<form method="get" asp-action="Change" class="card form-row">
+<input type="hidden" name="reservationId" value="@Model.ReservationId" />
+<label for="departmentId">変更先の診療科</label>
+<select name="departmentId" id="departmentId" onchange="this.form.submit()">
+@foreach (var dep in Model.Departments)
+{ <option value="@dep.DepartmentId" selected="@(dep.DepartmentId == Model.DepartmentId)">@dep.DepartmentName（@dep.AvailableTime）</option> }
+</select><noscript><button type="submit" class="small-button">時間を表示</button></noscript>
+</form>
+<form method="post" asp-action="Change" onsubmit="return confirm('この診療科と日時で変更申請しますか？（承認まで確定しません）');">
+@Html.AntiForgeryToken()
+<input type="hidden" name="reservationId" value="@Model.ReservationId" />
+<input type="hidden" name="departmentId" value="@Model.DepartmentId" />
+<div class="three-days">
+@foreach (var day in Model.Days)
+{
+<section class="card day-card"><h2>@day.Date.ToString("M月d日（ddd）", jp)</h2>
+<div class="table-wrapper"><table class="schedule-table"><thead><tr><th>時間</th><th>空き状況</th><th>選択</th></tr></thead><tbody>
+@foreach (var slot in day.Slots)
+{
+var current = Model.DepartmentId == Model.CurrentDepartmentId && slot.StartAt == Model.CurrentReservationDateTime;
+<tr><td>@slot.StartAt.ToString("HH:mm")〜@slot.StartAt.AddMinutes(30).ToString("HH:mm")</td>
+<td class="@(slot.IsFull ? "full" : "available")">@(current ? "現在の予約" : slot.StatusText)</td>
+<td>@if (!current && slot.CanBook)
+{
+<label class="choice"><input type="radio" name="selectedDateTime" value="@slot.StartAt.ToString("yyyy-MM-ddTHH:mm:ss")" required /> この時間を選ぶ</label>
+}
+else { <span class="unavailable-text">選択不可</span> }</td></tr>
+}
+</tbody></table></div></section>
+}
+</div>
+<button class="big-button" type="submit">スタッフに変更を申請する</button>
+</form>

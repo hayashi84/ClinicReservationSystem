@@ -1,0 +1,12 @@
+このプロジェクトは、元のv4と最後のデモ用画面の変更をまとめた保存用一式です。
+既存のClinicReservationSystem_GitHub_Preparationを削除・上書きせず、別フォルダでテストしてください。
+既存のDB Migration履歴（会話で確認できたもの）
+20260826160000_InitialCreate
+20261203143326_UpgradeBookingV2
+20261203151914_AddSlotClosureV3
+20261204144842_SecureAccountV4
+
+元ファイルの一部を直接取得できていないため、v2/v3/v4のMigrationとSnapshotを再構成しています。
+既存データベースで起動するための互換性を目指したもので、元の履歴ファイルを完全に複製したとは保証できません。
+Program.csは起動時に自動でデータベースMigrationを適用しない設定に変更しました。
+【重要】このZIPに実データ/パスワードは含まれません。DBの別途バックアップはpgAdminで行ってください。

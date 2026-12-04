@@ -1,0 +1,14 @@
+@model ClinicReservationSystem.ViewModels.CloseAccountViewModel
+@{ ViewData["Title"] = "アカウントの終了"; }
+<h1>アカウントの終了</h1>
+<section class="card">
+<div class="notice error">この操作は元に戻せません。今後の予約はキャンセルされ、氏名・連絡先・メールアドレスは匿名化／削除されます。履歴の予約情報は匿名の形で残ります。</div>
+<form asp-action="CloseAccount" method="post">
+@Html.AntiForgeryToken()
+<div asp-validation-summary="All" class="field-error"></div>
+<div class="form-field"><label asp-for="CurrentPassword">パスワードを再入力</label><input asp-for="CurrentPassword" type="password" autocomplete="current-password" required /></div>
+<label class="choice"><input asp-for="Confirm" type="checkbox" /> 上記を理解し、アカウントの終了を希望します。</label>
+<button class="small-button danger" type="submit">アカウントを終了する</button>
+</form>
+<p><a asp-action="Settings">戻る</a></p>
+</section>
